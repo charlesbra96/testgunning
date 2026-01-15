@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnóstico Inteligente – Gunnig Machine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 20px;
+            max-width: 750px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 { color: #003366; }
+        textarea {
+            width: 100%;
+            height: 80px;
+            margin-top: 10px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px;
+            width: 100%;
+            background: #003366;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover { background: #0055aa; }
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef5ff;
+            border-left: 5px solid #003366;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Diagnóstico Inteligente – Gunnig Machine</h2>
+
+    <label><strong>Descreva o problema:</strong></label>
+    <textarea id="falhaUsuario" placeholder="Ex: máquina não está projetando massa"></textarea>
+
+    <button onclick="diagnosticar()">Analisar</button>
+
+    <div id="resultado" class="resultado" style="display:none;"></div>
+</div>
+
+<script>
+    // Base de conhecimento por palavras-chave (gatilho direto)
+    const baseConhecimento = [
+
+        {
+            palavraChave: ["cilindro", "subir"],
+            falha: "Cilindro não sobe",
+            causa: "Válvula sem comando elétrico ou pressão hidráulica ineficiente",
+            solucao: [
+                "Verificar se a válvula está recebendo comando elétrico",
+                "Verificar no manômetro se a pressão está em 100 bar"
+            ]
+        },
+
+        {
+            palavraChave: ["ruído", "barulho", "bomba"],
+            falha: "Ruído anormal na bomba",
+            causa: "Cavitação",
+            solucao: [
+                "Verificar nível de óleo no reservatório",
+                "Verificar linha de sucção e entrada de ar"
+            ]
+        },
+
+        {
+            palavraChave: ["mesa", "gira"],
+            falha: "Mesa não gira",
+            causa: "Sujeira nas engrenagens",
+            solucao: [
+                "Inspecionar engrenagens",
+                "Solicitar limpeza do conjunto se houver sujeira"
+            ]
+        },
+
+        {
+            palavraChave: ["sistema", "liga"],
+            falha: "Sistema não liga",
+            causa: "Intertravamento elétrico",
+            solucao: [
+                "Verificar se alguma botoeira de emergência está acionada",
+                "Verificar se o controle está carregado"
+            ]
+        },
+
+        {
+            palavraChave: ["massa", "vazamento", "projetando"],
+            falha: "Falha relacionada à massa",
+            causa: "Vazamento, gaxetas danificadas ou pressão de arraste incorreta",
+            solucao: [
+                "Verificar gaxetas do sistema de massa",
+                "Verificar pressão de arraste (deve estar em 3 bar)"
+            ]
+        }
+    ];
+
+    function diagnosticar() {
+        const entrada = document.getElementById("falhaUsuario").value.toLowerCase();
+        const divResultado = document.getElementById("resultado");
+
+        let respostas = [];
+
+        baseConhecimento.forEach(item => {
+            item.palavraChave.forEach(palavra => {
+                if (entrada.includes(palavra)) {
+                    respostas.push(item);
+                }
+            });
+        });
+
+        // Remove duplicados
+        respostas = [...new Set(respostas)];
+
+        if (respostas.length > 0) {
+            divResultado.style.display = "block";
+            divResultado.innerHTML = respostas.map(item => `
+                <strong>Falha identificada:</strong> ${item.falha}<br>
+                <strong>Causa provável:</strong> ${item.causa}<br>
+                <strong>Solução recomendada:</strong>
+                <ul>
+                    ${item.solucao.map(s => `<li>${s}</li>`).join("")}
+                </ul>
+                <hr>
+            `).join("");
+        } else {
+            divResultado.style.display = "block";
+            divResultado.innerHTML = `
+                <strong>Resultado:</strong><br>
+                Nenhuma palavra-chave reconhecida.<br>
+                Tente descrever o problema com outras palavras técnicas.
+            `;
+        }
+    }
+</script>
+
+</body>
+</html>
